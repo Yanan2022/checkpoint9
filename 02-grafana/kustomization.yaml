@@ -1,0 +1,17 @@
+# Transforme chaque dashboard JSON en ConfigMap. Le label grafana_dashboard=1 est
+# surveille par Grafana, qui importe alors le dashboard automatiquement.
+# Deploiement : kubectl apply -k 02-grafana
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+configMapGenerator:
+  - name: dashboard-cluster-health
+    files: [cluster-health.json]
+  - name: dashboard-application
+    files: [application.json]
+  - name: dashboard-network-storage
+    files: [network-storage.json]
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_dashboard: "1"

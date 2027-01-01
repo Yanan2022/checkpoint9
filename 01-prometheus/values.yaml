@@ -1,0 +1,31 @@
+# Configuration du chart kube-prometheus-stack, valable en local et sur EKS.
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 30s     # frequence de collecte (modele "pull")
+    retention: 2d           # duree de conservation des metriques
+    # false = prendre en compte TOUS les ServiceMonitor et PrometheusRule du
+    # cluster, pas seulement ceux crees par ce chart.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+
+# Exporters demandes par l'enonce (actifs par defaut, ecrits ici pour etre explicites)
+nodeExporter:
+  enabled: true             # CPU, memoire, disque, reseau de chaque noeud
+kubeStateMetrics:
+  enabled: true             # etat des objets Kubernetes (pods, deployments...)
+
+# Composants du control-plane : inaccessibles sur EKS (geres par AWS) et sur kind
+# (ils ecoutent sur 127.0.0.1). Actives, ils creeraient de fausses alertes.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
